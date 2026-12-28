@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>じゃんけんムシバトル</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101820;
+      --panel: #1c2a35;
+      --panel2: #263846;
+      --line: #405565;
+      --text: #f3f6f8;
+      --muted: #b8c6cf;
+      --accent: #f2c14e;
+      --good: #69d39a;
+      --bad: #ff8585;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at top, #263c4b 0, #101820 58%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(900px, 100%);
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      margin: 0 0 8px;
+      letter-spacing: .04em;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin: 0 0 14px;
+    }
+
+    p {
+      line-height: 1.65;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .panel {
+      background: linear-gradient(145deg, var(--panel), #17232c);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 14px 0;
+      box-shadow: 0 12px 28px #0003;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 10px 0;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    select,
+    input {
+      width: 100%;
+      background: #0f1920;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--text);
+      padding: 12px;
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 11px;
+      padding: 13px 18px;
+      font: 700 1rem inherit;
+      font-family: inherit;
+      cursor: pointer;
+      color: #17212a;
+      background: var(--accent);
+      transition: transform .08s, filter .15s;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .secondary {
+      background: #415766;
+      color: var(--text);
+    }
+
+    .danger {
+      background: #9d4545;
+      color: white;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .player-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      background: #111d25;
+    }
+
+    .player-card h3 {
+      margin: 0 0 8px;
+    }
+
+    .statline {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .hpbar {
+      height: 12px;
+      background: #0a1116;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+      border: 1px solid #344653;
+    }
+
+    .hpfill {
+      height: 100%;
+      background: linear-gradient(90deg, #58c88d, #b5e66d);
+      width: 100%;
+      transition: width .25s;
+    }
+
+    .hpfill.low {
+      background: linear-gradient(90deg, #d85b5b, #f1ae54);
+    }
+
+    .hand-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .hand-btn {
+      min-height: 108px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 1.1rem;
+    }
+
+    .hand-btn .emoji {
+      font-size: 2rem;
+    }
+
+    .notice {
+      background: #342f1d;
+      border: 1px solid #75612c;
+      color: #ffe9a6;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .versus {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .versus .vs {
+      font-weight: 900;
+      color: var(--accent);
+      font-size: 1.2rem;
+    }
+
+    .reveal-hand {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin: 8px 0;
+    }
+
+    .result {
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .result.win {
+      color: var(--good);
+    }
+
+    .result.lose {
+      color: var(--bad);
+    }
+
+    .log {
+      max-height: 210px;
+      overflow: auto;
+      padding-left: 22px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .small {
+      font-size: .86rem;
+    }
+
+    .tag {
+      display: inline-block;
+      border: 1px solid #657887;
+      border-radius: 99px;
+      padding: 3px 9px;
+      color: #dce6ec;
+      font-size: .78rem;
+      margin: 2px;
+    }
+
+    .rules {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .mode-card h3 {
+      margin: 0 0 6px;
+    }
+
+    .mode-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .rules-info {
+      margin: 16px 0;
+      background: #172630;
+    }
+
+    .rules-info h3 {
+      margin: 4px 0 8px;
+    }
+
+    .rules-info li {
+      margin: 6px 0;
+      line-height: 1.55;
+    }
+
+    .insect-roster {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .insect-choice {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      padding: 10px;
+      text-align: left;
+      color: var(--text);
+      background: #111d25;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .insect-choice:hover {
+      border-color: var(--accent);
+      filter: none;
+    }
+
+    .insect-choice.selected {
+      border-color: var(--accent);
+      background: #293321;
+      box-shadow: 0 0 0 2px #f2c14e33;
+    }
+
+    .insect-choice-name {
+      font-weight: 800;
+      font-size: .92rem;
+      min-height: 2.7em;
+    }
+
+    .insect-choice-info {
+      color: var(--muted);
+      font-size: .78rem;
+      line-height: 1.45;
+    }
+
+    .insect-choice-hand {
+      color: #ffe09a;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .insect-choice-number {
+      color: var(--accent);
+      font-size: .72rem;
+      font-weight: 800;
+    }
+
+    .insect-choice-stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    .mode-select-area {
+      margin: 24px 0;
+    }
+
+    .mode-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .mode-choice {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 18px;
+      text-align: left;
+      border: 2px solid #405566;
+      border-radius: 10px;
+      background: #1c2a35;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .mode-choice strong {
+      font-size: 1.1rem;
+    }
+
+    .mode-choice span {
+      color: #b8c7d1;
+      font-size: 0.9rem;
+    }
+
+    .mode-choice.selected {
+      border-color: #e5b84b;
+      background: #344657;
+      box-shadow: 0 0 12px rgba(229, 184, 75, 0.25);
+    }
+
+    #confirmModeBtn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 8px;
+      background: #b8872e;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    @media(max-width:640px) {
+      .insect-roster {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .insect-choice {
+        padding: 7px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        padding: 16px;
+      }
+
+      .hand-btn {
+        min-height: 90px;
+      }
+    }
+
+    .input-title {
+      margin-top: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <h1>じゃんけんムシバトル</h1>
+      <p class="sub">好きなムシを選んで、じゃんけんバトルに挑戦！</p>
+    </header>
+
+    <section id="welcome" class="panel">
+      <div class="mode-select-area">
+        <h2>遊ぶモードを選択</h2>
+        <div class="mode-buttons">
+          <button type="button" class="mode-choice selected" data-mode="arcade">
+            <strong>アーケードモード</strong>
+            <span>CPUとの全3戦に挑戦！すべてのステージで勝利を目指そう。</span>
+          </button>
+          <button type="button" class="mode-choice" data-mode="local">
+            <strong>ローカル対戦モード</strong>
+            <span>1台の端末を使って2人で対戦。友達や家族と勝負しよう。</span>
+          </button>
+          <button type="button" class="mode-choice" data-mode="practice">
+            <strong>練習モード</strong>
+            <span>好きなムシやCPUを選んで自由に対戦。いろいろな組み合わせを試そう。</span>
+          </button>
+        </div>
+        <div class="actions">
+          <button type="button" id="confirmModeBtn">
+            このモードに決定
+          </button>
+        </div>
+      </div>
+      <!-- 既存のゲーム処理との互換性維持用 -->
+      <select id="battleMode" class="hidden">
+        <option value="arcade">アーケードモード</option>
+        <option value="local">ローカル対戦モード</option>
+        <option value="practice">練習モード</option>
+      </select>
+    </section>
+
+    <section id="setup" class="panel hidden">
+      <h2>対戦するムシを選択</h2>
+      <p id="selectedModeText" class="muted small"></p>
+      <div class="panel rules-info">
+        <h3>ムシの特徴</h3>
+        <p>ムシにはそれぞれ「つよさ」「HP」「テクニック」があります。</p>
+        <ul>
+          <li><strong>つよさ</strong>：ムシの総合的な強さを表します。</li>
+          <li><strong>HP</strong>：高いほど、相手の攻撃に耐えられます。</li>
+          <li><strong>テクニック</strong>：高いほど、相手に与えるダメージが大きくなります。</li>
+        </ul>
+        <p>つよさが高いムシはHPが高く倒されにくい反面、テクニックは低く、与えるダメージは小さめです。つよさが低いムシはHPが低い反面、テクニックが高く、与えるダメージは大きめです。</p>
+        <p><strong>総合的には、つよさが高いムシほど強い！</strong><br>弱いムシで強いムシに勝てたら、すごい！</p>
+        <h3>バトルのルール</h3>
+        <ul>
+          <li>グー・チョキ・パーを選んで勝負します。</li>
+          <li>じゃんけんに勝つと、相手にダメージを与えます。</li>
+          <li>ムシにはそれぞれ得意手があります。得意手で勝つと、通常より大きなダメージを与えられます。</li>
+          <li>あいこになると、お互いにダメージを受けます。</li>
+          <li>相手のHPを0にすると勝利です。</li>
+        </ul>
+      </div>
+      <div class="field" id="difficultyField">
+        <label for="cpuDifficulty">CPUの強さ</label>
+        <select id="cpuDifficulty">
+          <option value="easy">初級：ランダム</option>
+          <option value="normal">中級：選択傾向を分析</option>
+          <option value="hard">上級：行動パターンを分析</option>
+        </select>
+      </div>
+      <div class="field" id="cpuStyleField">
+        <label for="cpuStyle">CPUの性格（中級・上級で有効）</label>
+        <select id="cpuStyle">
+          <option value="balanced">バランス型</option>
+          <option value="aggressive">攻撃型：直近の手を重視</option>
+          <option value="cautious">慎重型：全体の傾向を重視</option>
+          <option value="tricky">トリッキー型：読みを外すことがある</option>
+        </select>
+      </div>
+      <div class="grid">
+        <div class="player-card">
+          <h3>プレイヤー1</h3>
+          <p class="muted small">一覧から使用するムシを選択してください。</p>
+          <div id="p1Roster" class="insect-roster"></div>
+          <div id="p1ReadyArea" class="actions hidden">
+            <button type="button" id="p1ReadyBtn">このムシに決定してプレイヤー2へ</button>
+          </div>
+          <div class="hidden"><select id="p1strength"></select><select id="p1hand"></select></div>
+        </div>
+        <div class="player-card" id="player2Setup">
+          <h3 id="player2SetupTitle">プレイヤー2</h3>
+          <p class="muted small">一覧から使用するムシを選択してください。</p>
+          <div id="p2Roster" class="insect-roster"></div>
+          <div id="p2ReadyArea" class="actions hidden">
+            <button type="button" id="p2ReadyBtn">選択完了</button>
+          </div>
+          <div class="hidden"><select id="p2strength"></select><select id="p2hand"></select></div>
+        </div>
+      </div>
+      <p id="arcadeIntro" class="muted small hidden">選んだムシで全3戦に挑戦します。各戦の相手は指定範囲からランダムに決まります。</p>
+      <div class="actions"><button id="startBtn">対戦開始</button><button id="backToWelcomeBtn"
+          class="secondary">モード選択に戻る</button></div>
+    </section>
+
+    <section id="battle" class="hidden">
+      <div class="panel">
+        <div id="arcadeStatus" class="notice hidden"></div>
+        <div id="practiceStatus" class="notice hidden"></div>
+        <div class="grid" id="statusCards"></div>
+      </div>
+      <div id="inputPanel" class="panel center">
+        <div class="notice" id="turnNotice"></div>
+        <h2 id="inputTitle" class="input-title">手を選択</h2>
+        <p class="muted small" id="inputHelp">選択した手は、両者の入力が終わるまで画面に表示されません。</p>
+        <div class="hand-buttons">
+          <button class="hand-btn" data-hand="グー"><span class="emoji">✊</span>グー</button>
+          <button class="hand-btn" data-hand="チョキ"><span class="emoji">✌️</span>チョキ</button>
+          <button class="hand-btn" data-hand="パー"><span class="emoji">✋</span>パー</button>
+        </div>
+        <div id="passArea" class="actions hidden"><button id="readyBtn">次のプレイヤーに交代</button></div>
+      </div>
+      <div id="resultPanel" class="panel hidden">
+        <h2 class="center">ラウンド結果</h2>
+        <div class="versus">
+          <div class="center"><strong id="p1resultName"></strong>
+            <div class="reveal-hand" id="p1reveal"></div>
+            <div class="muted small" id="p1damage"></div>
+          </div>
+          <div class="vs">VS</div>
+          <div class="center"><strong id="p2resultName"></strong>
+            <div class="reveal-hand" id="p2reveal"></div>
+            <div class="muted small" id="p2damage"></div>
+          </div>
+        </div>
+        <div id="roundResult" class="result"></div>
+        <p id="roundExplanation" class="center muted"></p>
+        <div class="actions"><button id="nextBtn">次のラウンド</button><button id="restartBtn"
+            class="secondary">ムシ選択に戻る</button></div>
+      </div>
+      <div class="panel">
+        <h2>対戦ログ</h2>
+        <ol id="log" class="log">
+          <li>対戦開始。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="finish" class="panel hidden center">
+      <h2 id="finishTitle">対戦終了</h2>
+      <p id="finishText"></p>
+      <div class="actions"><button id="againBtn">もう一度対戦</button><button id="setupBtn" class="secondary">ムシ選択に戻る</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      // Game balance and round timing. Keep tuning values together for easier review.
+      const ROUND_DRAW_DAMAGE = 10;
+      const CPU_TURN_DELAY_MS = 700;
+      const CPU_NORMAL_RANDOM_CHANCE = 0.40;
+      const CPU_HARD_RANDOM_CHANCE = 0.15;
+      const CPU_TRICKY_RANDOM_CHANCE = 0.30;
+      const ARCADE_STAGE_RANGES = {1: [100, 120], 2: [140, 160], 3: [180, 200]};
+      const CPU_STYLES = ["balanced", "aggressive", "cautious", "tricky"];
+
+      // Insect catalog and derived stats.
+      const strengths = {
+        100: {hp: 100, tech: 100}, 120: {hp: 106, tech: 98}, 140: {hp: 110, tech: 96},
+        160: {hp: 125, tech: 94}, 180: {hp: 140, tech: 92}, 200: {hp: 150, tech: 90}
+      };
+      const hands = ["グー", "チョキ", "パー"];
+      const rarityByStrength = {
+        100: "コモン", 120: "アンコモン", 140: "レア",
+        160: "スーパーレア", 180: "ウルトラレア", 200: "レジェンド"
+      };
+
+      const insectCatalog = [
+        ["カブトムシ", 100, "グー"],
+        ["ノコギリクワガタ", 100, "チョキ"],
+        ["コクワガタ", 100, "パー"],
+        ["ミヤマクワガタ", 120, "グー"],
+        ["オオクワガタ", 120, "チョキ"],
+        ["アトラスオオカブト", 120, "パー"],
+        ["ゴホンヅノカブト", 140, "グー"],
+        ["ギラファノコギリクワガタ", 140, "チョキ"],
+        ["コーカサスオオカブト", 140, "パー"],
+        ["スマトラオオヒラタクワガタ", 160, "グー"],
+        ["パラワンオオヒラタクワガタ", 160, "チョキ"],
+        ["エレファスゾウカブト", 160, "パー"],
+        ["マンディブラリスフタマタクワガタ", 180, "グー"],
+        ["メタリフェルホソアカクワガタ", 180, "チョキ"],
+        ["ネプチューンオオカブト", 180, "パー"],
+        ["サタンオオカブト", 200, "グー"],
+        ["オウゴンオニクワガタ", 200, "チョキ"],
+        ["ヘラクレスオオカブト", 200, "パー"]
+      ].map(([name, strength, favored], index) => ({
+        id: `insect-${index + 1}`,
+        number: index + 1,
+        name,
+        strength,
+        rarity: rarityByStrength[strength],
+        favored,
+        hp: strengths[strength].hp,
+        tech: strengths[strength].tech
+      }));
+
+      const getInsect = (strength, favored) => insectCatalog.find(
+        insect => insect.strength === Number(strength) && (!favored || insect.favored === favored)
+      );
+      const icons = {"グー": "✊", "チョキ": "✌️", "パー": "✋"};
+      const beats = {"グー": "チョキ", "チョキ": "パー", "パー": "グー"};
+      const $ = id => document.getElementById(id);
+
+      // Current match state.
+      let players = [];
+      let round = 1;
+      let currentInput = 0;
+      let choices = [null, null];
+      let gameOver = false;
+      let battleMode = "arcade";
+      let cpuDifficulty = "easy";
+      let cpuStyle = "balanced";
+      let playerHistory = [];
+      let cpuLastReason = "";
+      let arcadeStage = 0;
+      let arcadePlayer = null;
+
+      // Setup screen and insect selection.
+      function populateSelects() {
+        [1, 2].forEach(n => {
+          const s = $("p" + n + "strength");
+          s.innerHTML = Object.keys(strengths).map(v => `<option value="${v}">${v}</option>`).join("");
+          const h = $("p" + n + "hand");
+          h.innerHTML = hands.map(v => `<option value="${v}">${v}</option>`).join("");
+          renderInsectRoster(n);
+        });
+        updateRosterSelection(1);
+        updateRosterSelection(2);
+      }
+      function renderInsectRoster(n) {
+        const roster = $("p" + n + "Roster");
+
+        roster.innerHTML = insectCatalog.map(insect => `
+    <button type="button" class="insect-choice" data-insect-id="${insect.id}" aria-pressed="false">
+      <span class="insect-choice-number">NO. ${String(insect.number).padStart(3, "0")}</span>
+      <span class="insect-choice-name">${insect.name}</span>
+      <span class="insect-choice-info">${insect.rarity}</span>
+      <span class="insect-choice-stats"><span>つよさ</span><strong>${insect.strength}</strong></span>
+      <span class="insect-choice-hand">得意手：${insect.favored}</span>
+    </button>
+  `).join("");
+
+        roster.addEventListener("click", event => {
+          const card = event.target.closest(".insect-choice");
+          if (!card) return;
+
+          const localMode = $("battleMode").value === "local";
+
+          // ローカル対戦で、選択済みのプレイヤーは変更できない
+          if (
+            localMode &&
+            !$("p" + n + "ReadyArea").classList.contains("hidden")
+          ) return;
+
+          const insect = insectCatalog.find(item => item.id === card.dataset.insectId);
+          if (!insect) return;
+
+          $("p" + n + "strength").value = String(insect.strength);
+          $("p" + n + "hand").value = insect.favored;
+
+          updateRosterSelection(n);
+
+          if (localMode) {
+            if (n === 1) {
+              $("p1ReadyArea").classList.remove("hidden");
+              $("p1ReadyBtn").textContent = "このムシに決定してプレイヤー2へ";
+            } else {
+              $("p2ReadyArea").classList.remove("hidden");
+              $("p2ReadyBtn").textContent = "このムシに決定して対戦開始";
+            }
+          }
+        });
+      }
+      function updateRosterSelection(n) {
+        const strength = Number($("p" + n + "strength").value);
+        const favored = $("p" + n + "hand").value;
+        const selected = getInsect(strength, favored);
+        $("p" + n + "Roster").querySelectorAll(".insect-choice").forEach(card => {
+          const active = selected && card.dataset.insectId === selected.id;
+          card.classList.toggle("selected", Boolean(active));
+          card.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+      function makePlayer(n, options = {}) {
+        const strength = options.strength ?? Number($("p" + n + "strength").value);
+        const favored = options.favored ?? $("p" + n + "hand").value;
+        const insect = getInsect(strength, favored);
+        const name = options.name ?? (n === 2 && battleMode !== "local" ? "CPU" : "プレイヤー" + n);
+        return {
+          name,
+          insectId: insect.id,
+          insectNumber: insect.number,
+          insectName: insect.name,
+          rarity: insect.rarity,
+          strength,
+          favored,
+          maxHp: insect.hp,
+          hp: insect.hp,
+          tech: insect.tech
+        };
+      }
+      function cpuChoose() {
+        // 初級は完全ランダム。履歴がない最初のラウンドもランダム。
+        if (cpuDifficulty === "easy" || playerHistory.length === 0) {
+          const hand = hands[Math.floor(Math.random() * hands.length)];
+          return {hand, reason: "ランダムに選択しました。", predicted: null};
+        }
+
+        const counts = Object.fromEntries(hands.map(h => [h, playerHistory.filter(x => x === h).length]));
+        const total = playerHistory.length;
+        const last = playerHistory[total - 1];
+        const recent = playerHistory.slice(-5);
+        const recentCounts = Object.fromEntries(hands.map(h => [h, recent.filter(x => x === h).length]));
+
+        // 直前の手の次に何を出したか、過去の並びから遷移傾向を集計する。
+        const transitions = Object.fromEntries(hands.map(h => [h, 0]));
+        let transitionTotal = 0;
+        for (let i = 0; i < playerHistory.length - 1; i++) {
+          if (playerHistory[i] === last) {
+            transitions[playerHistory[i + 1]]++;
+            transitionTotal++;
+          }
+        }
+
+        let predicted;
+        let reason;
+        if (cpuDifficulty === "normal") {
+          // 中級：全体の出現回数を中心に予測。40%はランダムにして読み切れない余地を残す。
+          predicted = hands.slice().sort((a, b) => counts[b] - counts[a])[0];
+          if (Math.random() < CPU_NORMAL_RANDOM_CHANCE) {
+            const hand = hands[Math.floor(Math.random() * hands.length)];
+            return {hand, reason: "選択傾向を参考にしつつ、今回はランダムに選択しました。", predicted};
+          }
+          reason = `これまでの出現回数（グー${counts["グー"]}・チョキ${counts["チョキ"]}・パー${counts["パー"]}）から${predicted}を予測しました。`;
+        } else {
+          // 上級：全体傾向・直近5回・直近の手からの遷移傾向を重み付け。
+          let weights;
+          if (cpuStyle === "aggressive") {
+            weights = {all: 0.15, recent: 0.55, transition: 0.30};
+          } else if (cpuStyle === "cautious") {
+            weights = {all: 0.60, recent: 0.25, transition: 0.15};
+          } else if (cpuStyle === "tricky") {
+            weights = {all: 0.25, recent: 0.25, transition: 0.50};
+          } else {
+            weights = {all: 0.35, recent: 0.35, transition: 0.30};
+          }
+          const scores = {};
+          for (const h of hands) {
+            const allRate = counts[h] / total;
+            const recentRate = recentCounts[h] / recent.length;
+            const transitionRate = transitionTotal ? transitions[h] / transitionTotal : allRate;
+            scores[h] = weights.all * allRate + weights.recent * recentRate + weights.transition * transitionRate;
+          }
+          predicted = hands.slice().sort((a, b) => scores[b] - scores[a])[0];
+
+          // 15%の探索行動。トリッキー型はさらに読みを外しやすい。
+          const randomChance = cpuStyle === "tricky"
+            ? CPU_TRICKY_RANDOM_CHANCE
+            : CPU_HARD_RANDOM_CHANCE;
+          if (Math.random() < randomChance) {
+            const hand = hands[Math.floor(Math.random() * hands.length)];
+            return {hand, reason: `行動パターンから${predicted}を予測しましたが、読みを外すため別の手をランダムに選択しました。`, predicted};
+          }
+          reason = `全体傾向・直近5回・手の移り変わりから${predicted}を予測しました。`;
+        }
+
+        // 予測した手に勝つ手を出す。同率時の優先順位に固定されないよう候補から選ぶ。
+        const counter = hands.find(h => beats[h] === predicted);
+        return {hand: counter, reason, predicted};
+      }
+
+      // Match flow and rendering.
+      function show(id) {
+        ["welcome", "setup", "battle", "finish"].forEach(x => $(x).classList.toggle("hidden", x !== id));
+      }
+      function startGame() {
+        battleMode = $("battleMode").value;
+        cpuDifficulty = $("cpuDifficulty").value;
+        cpuStyle = $("cpuStyle").value;
+        arcadeStage = 0;
+        arcadePlayer = battleMode === "arcade" ? makePlayer(1, {name: "プレイヤー1"}) : null;
+        if (battleMode === "arcade") {
+          $("log").innerHTML = "<li>アーケードモード開始。</li>";
+          startArcadeStage(1);
+          return;
+        }
+        players = [makePlayer(1), makePlayer(2)];
+        round = 1; currentInput = 0; choices = [null, null]; gameOver = false; playerHistory = []; cpuLastReason = "";
+        $("arcadeStatus").classList.add("hidden");
+
+        // 練習モードではCPU難易度と性格を表示
+        const practiceStatus = $("practiceStatus");
+
+        if (battleMode === "practice") {
+          const difficultyLabel = {
+            easy: "初級",
+            normal: "中級",
+            hard: "上級"
+          }[cpuDifficulty];
+
+          const styleLabel = {
+            balanced: "バランス型",
+            aggressive: "攻撃型",
+            cautious: "慎重型",
+            tricky: "トリッキー型"
+          }[cpuStyle];
+
+          if (cpuDifficulty === "easy") {
+            practiceStatus.textContent = `CPU難易度：${difficultyLabel}`;
+          } else {
+            practiceStatus.textContent =
+              `CPU難易度：${difficultyLabel}\nCPUの性格：${styleLabel}`;
+          }
+
+          practiceStatus.style.whiteSpace = "pre-line";
+          practiceStatus.classList.remove("hidden");
+        } else {
+          practiceStatus.classList.add("hidden");
+        }
+
+        $("log").innerHTML = "<li>対戦開始。</li>";
+        $("log").closest(".panel").classList.toggle("hidden", battleMode !== "practice");
+        show("battle");
+        renderStatus();
+        beginInput(0);
+      }
+      function randomOf(items) {return items[Math.floor(Math.random() * items.length)];}
+      function startArcadeStage(stage) {
+        arcadeStage = stage;
+        const strength = randomOf(ARCADE_STAGE_RANGES[stage]);
+        const favored = randomOf(hands);
+        const difficulty = stage === 1 ? "easy" : (stage === 2 ? "normal" : "hard");
+        const style = randomOf(CPU_STYLES);
+        cpuDifficulty = difficulty;
+        cpuStyle = style;
+        const cpu = makePlayer(2, {strength, favored, name: "CPU"});
+        // Each stage starts with the player's full HP. Keep the selected insect's strength and favored hand.
+        const player = makePlayer(1, {
+          strength: arcadePlayer.strength,
+          favored: arcadePlayer.favored,
+          name: "プレイヤー1"
+        });
+        players = [player, cpu];
+        arcadePlayer = players[0];
+        round = 1; currentInput = 0; choices = [null, null]; gameOver = false; playerHistory = []; cpuLastReason = "";
+        $("log").innerHTML = stage === 1 ? "<li>アーケードモード開始。</li>" : $("log").innerHTML;
+        $("log").closest(".panel").classList.add("hidden");
+        $("arcadeStatus").classList.remove("hidden");
+        $("arcadeStatus").textContent = `アーケード 第${stage}戦 / 全3戦　相手：つよさ${strength}・得意手${favored}`;
+        show("battle");
+        renderStatus();
+        beginInput(0);
+      }
+      function damage(attacker, hand) {
+        const favored = hand === attacker.favored;
+        return {value: attacker.tech / 10 * 1.5 * (favored ? 2 : 1), favored};
+      }
+      function beginInput(index) {
+        currentInput = index;
+        $("resultPanel").classList.add("hidden");
+        $("inputPanel").classList.remove("hidden");
+        $("turnNotice").textContent = (battleMode === "practice" || battleMode === "arcade")
+          ? "あなたの番です。手を選択してください。"
+          : (index === 0 ? "プレイヤー1の入力です。プレイヤー2は画面を見ないでください。" : "プレイヤー2の入力です。プレイヤー1は画面を見ないでください。");
+        $("inputTitle").textContent = players[index].name + "：手を選択";
+        $("inputHelp").textContent = (battleMode === "practice" || battleMode === "arcade") ? "あなたの選択後、CPUが手を決定します。" : "選択した手は、両者の入力が終わるまで画面に表示されません。";
+        $("passArea").classList.add("hidden");
+        document.querySelectorAll(".hand-btn").forEach(b => b.disabled = false);
+      }
+      function choose(hand) {
+        choices[currentInput] = hand;
+        document.querySelectorAll(".hand-btn").forEach(b => b.disabled = true);
+        if (battleMode === "practice" || battleMode === "arcade") {
+          playerHistory.push(hand);
+          $("turnNotice").textContent = "CPUが考えています…";
+          $("inputTitle").textContent = "CPUの手を決定中";
+          window.setTimeout(() => {
+            const cpuDecision = cpuChoose();
+            choices[1] = cpuDecision.hand;
+            cpuLastReason = cpuDecision.reason;
+            resolveRound();
+          }, CPU_TURN_DELAY_MS);
+          return;
+        }
+        if (currentInput === 0) {
+          // プレイヤー1の入力完了。選択した手は表示せず、プレイヤー2へ交代する。
+          $("turnNotice").textContent = "プレイヤー1の入力が完了しました。プレイヤー2に交代してください。";
+          $("inputTitle").textContent = "プレイヤー2に交代";
+          $("readyBtn").textContent = "プレイヤー2に交代";
+          $("passArea").classList.remove("hidden");
+        } else {
+          // プレイヤー2の入力完了。結果発表ボタンを表示する。
+          $("turnNotice").textContent = "両者の入力が完了しました。準備ができたら結果発表を押してください。";
+          $("inputTitle").textContent = "結果発表待ち";
+          $("readyBtn").textContent = "結果発表";
+          $("passArea").classList.remove("hidden");
+        }
+      }
+      function renderStatus() {
+        const showNumbers = battleMode === "practice";
+        $("statusCards").innerHTML = players.map((p) => {
+          const pct = Math.max(0, p.hp / p.maxHp * 100);
+          const low = pct <= 30 ? "low" : "";
+          return `<div class="player-card">
+        <h3>${p.name}</h3>
+        <div class="insect-choice-number center">
+          NO. ${String(p.insectNumber).padStart(3, "0")}
+        </div>
+        <div class="center">
+          <strong>${p.insectName}</strong>
+          <span class="tag">${p.rarity || ""}</span>
+        </div>
+        <div class="statline"><span>つよさ ${p.strength} / 得意手 ${p.favored}</span>${showNumbers ? `<strong>HP ${format(p.hp)} / ${p.maxHp}</strong>` : ""}</div>
+        <div class="hpbar"><div class="hpfill ${low}" style="width:${pct}%"></div></div>
+        ${showNumbers ? `<div class="statline"><span>テクニック ${p.tech}</span><span></span></div>` : ""}
+      </div>`;
+        }).join("");
+      }
+      function updateSelectionPreviews() {
+        [1, 2].forEach(n => updateRosterSelection(n));
+      }
+      function format(v) {return Number.isInteger(v) ? String(v) : v.toFixed(1);}
+      function resolveRound() {
+        $("inputPanel").classList.add("hidden");
+        $("resultPanel").classList.remove("hidden");
+        const [a, b] = players, [ha, hb] = choices;
+        $("p1resultName").textContent = a.name;
+        $("p2resultName").textContent = b.name;
+        $("p1reveal").textContent = icons[ha] + " " + ha;
+        $("p2reveal").textContent = icons[hb] + " " + hb;
+        let da = 0, db = 0, explanation = "", result = "";
+        if (ha === hb) {
+          da = ROUND_DRAW_DAMAGE; db = ROUND_DRAW_DAMAGE; a.hp -= da; b.hp -= db;
+          result = "あいこ";
+          explanation = "双方が固定10ダメージを受けました。";
+          $("p1damage").textContent = "受けたダメージ：10";
+          $("p2damage").textContent = "受けたダメージ：10";
+        } else if (beats[ha] === hb) {
+          const d = damage(a, ha); db = d.value; b.hp -= db;
+          result = a.name + "の勝ち";
+          explanation = `${a.name}の攻撃で${format(db)}ダメージ。` + (d.favored ? "得意手で勝ったため、大きなダメージを与えました。" : "");
+          $("p1damage").textContent = "与えたダメージ：" + format(db);
+          $("p2damage").textContent = "受けたダメージ：" + format(db);
+        } else {
+          const d = damage(b, hb); da = d.value; a.hp -= da;
+          result = b.name + "の勝ち";
+          explanation = `${b.name}の攻撃で${format(da)}ダメージ。` + (d.favored ? "得意手で勝ったため、大きなダメージを与えました。" : "");
+          $("p1damage").textContent = "受けたダメージ：" + format(da);
+          $("p2damage").textContent = "与えたダメージ：" + format(da);
+        }
+        a.hp = Math.max(0, a.hp); b.hp = Math.max(0, b.hp);
+        const detailed = battleMode === "practice";
+        $("p1damage").classList.toggle("hidden", !detailed);
+        $("p2damage").classList.toggle("hidden", !detailed);
+        $("roundResult").textContent = result;
+        $("roundResult").className = "result" + (result === a.name + "の勝ち" ? " win" : result === b.name + "の勝ち" ? " lose" : "");
+        $("roundExplanation").textContent = detailed ? explanation :
+          (ha === hb ? "あいこ。双方のHPが減少しました。" : `${result}。攻撃が命中しました。`);
+        const li = document.createElement("li");
+        const cpuNote = detailed ? ` CPU判断：${cpuLastReason}` : "";
+        li.textContent = detailed
+          ? `第${round}ラウンド：${ha} vs ${hb} — ${result}。${explanation}${cpuNote}`
+          : `第${round}ラウンド：${ha} vs ${hb} — ${result}。`;
+        $("log").prepend(li);
+        renderStatus();
+        const aDead = a.hp <= 0, bDead = b.hp <= 0;
+        if (battleMode === "arcade" && (aDead || bDead)) {
+          gameOver = true;
+          $("nextBtn").textContent = "対戦結果";
+        } else if (aDead && bDead) {
+          gameOver = true;
+          $("nextBtn").textContent = "結果を見る";
+          $("roundExplanation").textContent += " 両者のHPが0になりました。";
+        } else if (aDead || bDead) {
+          gameOver = true;
+          $("nextBtn").textContent = "結果を見る";
+        } else {
+          $("nextBtn").textContent = "次のラウンド";
+        }
+        choices = [null, null];
+      }
+      function nextRound() {
+        if (gameOver) {
+          const [a, b] = players;
+          if (battleMode === "arcade") {
+            arcadePlayer = {...a};
+            if (a.hp > 0 && b.hp <= 0) {
+              if (arcadeStage === 3) {
+                $("finishTitle").textContent = "アーケードクリア！";
+                $("finishText").textContent = `全3戦を勝ち抜きました。`;
+                show("finish");
+              } else {
+                $("log").prepend(Object.assign(document.createElement("li"), {textContent: `第${arcadeStage}戦クリア。残りHP ${format(a.hp)}。次の対戦へ進みます。`}));
+                startArcadeStage(arcadeStage + 1);
+              }
+            } else {
+              $("finishTitle").textContent = "ゲームオーバー";
+              $("finishText").textContent = `第${arcadeStage}戦で敗北しました。到達：${arcadeStage}戦目 / 全3戦`;
+              show("finish");
+            }
+            return;
+          }
+          if (a.hp <= 0 && b.hp <= 0) {
+            $("finishTitle").textContent = "引き分け";
+            $("finishText").textContent = "両者のHPが同時に0になりました。";
+          } else {
+            const winner = a.hp > 0 ? a : b;
+            $("finishTitle").textContent = winner.name + "の勝利";
+            $("finishText").textContent = `${winner.name}が勝利しました。残りHP：${format(winner.hp)}`;
+          }
+          show("finish");
+          return;
+        }
+        round++;
+        beginInput(0);
+        renderStatus();
+      }
+      function resetToSetup() {
+        $("arcadeStatus").classList.add("hidden");
+        updateModePresentation();
+        show("setup");
+      }
+      function returnToWelcome() {
+        $("arcadeStatus").classList.add("hidden");
+        show("welcome");
+      }
+      function updateModePresentation() {
+        const mode = $("battleMode").value;
+        const practice = mode === "practice";
+        const arcade = mode === "arcade";
+        const local = mode === "local";
+        $("difficultyField").classList.toggle("hidden", !practice);
+        $("cpuStyleField").classList.toggle("hidden", !practice);
+        $("player2SetupTitle").textContent = practice ? "対戦CPU" : "プレイヤー2";
+        $("arcadeIntro").classList.toggle("hidden", !arcade);
+        $("startBtn").textContent = arcade
+          ? "アーケード開始"
+          : practice ? "練習開始" : "対戦開始";
+        $("selectedModeText").textContent = arcade
+          ? "選択モード：アーケードモード（CPUとの全3戦）"
+          : practice
+            ? "選択モード：練習モード（CPU対戦）"
+            : "選択モード：ローカル対戦モード（2人）";
+        // 選択画面を初期状態に戻す
+        $("p1Roster").classList.remove("hidden");
+        $("p2Roster").classList.remove("hidden");
+        $("p1ReadyArea").classList.add("hidden");
+        $("p2ReadyArea").classList.add("hidden");
+        // ローカル対戦では、最初はプレイヤー1だけ表示
+        $("player2Setup").classList.toggle("hidden", arcade || local);
+        // ローカル対戦は両者の選択完了まで開始できない
+        $("startBtn").disabled = local;
+      }
+      document.querySelectorAll(".hand-btn").forEach(b => b.addEventListener("click", () => choose(b.dataset.hand)));
+      $("battleMode").addEventListener("change", updateModePresentation);
+      $("p1strength").addEventListener("change", updateSelectionPreviews);
+      $("p1hand").addEventListener("change", updateSelectionPreviews);
+      $("p2strength").addEventListener("change", updateSelectionPreviews);
+      $("p2hand").addEventListener("change", updateSelectionPreviews);
+      // ゲームモードのボタン選択
+      let selectedMode = "arcade";
+      document.querySelectorAll(".mode-choice").forEach(button => {
+        button.addEventListener("click", () => {
+          selectedMode = button.dataset.mode;
+
+          document.querySelectorAll(".mode-choice").forEach(item => {
+            item.classList.remove("selected");
+          });
+
+          button.classList.add("selected");
+        });
+      });
+      // モード決定
+      $("confirmModeBtn").addEventListener("click", () => {
+        $("battleMode").value = selectedMode;
+
+        // 既存のモード設定処理を実行
+        $("battleMode").dispatchEvent(new Event("change"));
+
+        // ムシ選択画面へ
+        show("setup");
+      });
+      $("backToWelcomeBtn").addEventListener("click", returnToWelcome);
+      $("startBtn").addEventListener("click", startGame);
+      // ローカル対戦：プレイヤー1からプレイヤー2へ交代
+      $("p1ReadyBtn").addEventListener("click", () => {
+        $("p1Roster").classList.add("hidden");
+        $("p1ReadyArea").classList.add("hidden");
+
+        $("player2Setup").classList.remove("hidden");
+        $("p2Roster").classList.remove("hidden");
+      });
+      // ローカル対戦：プレイヤー2の選択完了
+      $("p2ReadyBtn").addEventListener("click", () => {
+        $("p2Roster").classList.add("hidden");
+        $("p2ReadyArea").classList.add("hidden");
+
+        $("startBtn").disabled = false;
+      });
+      $("readyBtn").addEventListener("click", () => {
+        if (battleMode !== "local") return;
+
+        if (currentInput === 0) {
+          // プレイヤー1からプレイヤー2へ交代
+          beginInput(1);
+        } else {
+          // ここで初めて両者の手と対戦結果を公開する
+          resolveRound();
+        }
+      });
+      $("nextBtn").addEventListener("click", nextRound);
+      $("restartBtn").addEventListener("click", resetToSetup);
+      $("againBtn").addEventListener("click", startGame);
+      $("setupBtn").addEventListener("click", resetToSetup);
+      populateSelects();
+      updateSelectionPreviews();
+      $("battleMode").dispatchEvent(new Event("change"));
+      show("welcome");
+    })();
+  </script>
+</body>
+
+</html>
